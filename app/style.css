@@ -208,6 +208,19 @@ svg text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
 .bill-row:last-child, .recent-row:last-child { border-bottom: 0; }
 .bill-when { color: var(--ink-soft); white-space: nowrap; }
 
+/* A card's closing total: heavier than the rows above it, ruled off with a solid line. */
+
+.sum-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0 0.1rem;
+  margin-top: 0.35rem;
+  border-top: 2px solid var(--line);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .tip { border-left: 4px solid var(--gold); padding: 0.2rem 0 0.2rem 0.9rem; margin: 0 0 0.9rem; }
 .tip strong { color: var(--green-deep); }
 

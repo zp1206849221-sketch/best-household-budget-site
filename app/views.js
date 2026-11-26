@@ -93,6 +93,7 @@ export function dashboardView() {
   const billList = bills
     .map((b) => `<div class="bill-row"><span>${esc(b.name)}</span><span class="bill-when">${b.when} · ${money(b.amount)}</span></div>`)
     .join('');
+  const billsTotal = RECURRING_BILLS.reduce((s, b) => s + b.amount, 0);
 
   const recentList = recent.length
     ? recent.map((t) => `<div class="recent-row"><span>${catDot(t.category)}${esc(t.description)}</span><span class="bill-when">${prettyDate(t.date)} · <span class="${t.amount > 0 ? 'amount-in' : ''}">${money(t.amount, { sign: true })}</span></span></div>`).join('')
@@ -120,7 +121,8 @@ export function dashboardView() {
       <p style="margin:.7rem 0 0"><a href="#/goals">Open the goals page →</a></p></section>
   </div>
   <div class="grid grid-2" style="margin-top:1rem">
-    <section class="card"><h2>Coming out next month</h2>${billList}</section>
+    <section class="card"><h2>Coming out next month</h2>${billList}
+      <div class="sum-row"><span>Spoken for before the month starts</span><span>${money(billsTotal)} / month</span></div></section>
     <section class="card"><h2>Latest activity</h2>${recentList}
       <p style="margin:.7rem 0 0"><a href="#/transactions">All transactions →</a></p></section>
   </div>`;
