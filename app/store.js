@@ -238,6 +238,7 @@ export function recurringCharges() {
       months: months.size,
       times: rows.length,
       typical,
+      total: Math.round(amounts.reduce((s, a) => s + a, 0) * 100) / 100,
       lastDate: rows.map((t) => t.date).sort().at(-1),
     });
   }

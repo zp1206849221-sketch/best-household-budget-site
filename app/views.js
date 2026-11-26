@@ -10,8 +10,10 @@ import {
   monthLabel,
   monthsPresent,
   money,
+  monthlyNet,
   percent,
   prettyDate,
+  recurringCharges,
   shiftMonth,
   spentByCategory,
   spentIn,
@@ -327,6 +329,36 @@ export function insightsView() {
       ${progressBar(r.total / (byCat[0]?.total || 1), '')}</div>`)
     .join('');
 
+  // Month by month: what each of the last six months kept, and the running total of
+  // kept money. Every figure is folded out of the ledger by store.js — nothing typed in.
+  const netRows = monthlyNet(month, 6);
+  const keptEveryMonth = netRows.every((r) => r.net >= 0);
+  const netTable = `<div class="ledger-scroll"><table class="ledger">
+      <thead><tr><th>Month</th><th class="num">Income</th><th class="num">Spent</th><th class="num">Kept</th><th class="num">Kept so far</th></tr></thead>
+      <tbody>${netRows
+        .map((r) => `<tr>
+          <td>${r.label}</td>
+          <td class="num">${money(r.income)}</td>
+          <td class="num">${money(r.spent)}</td>
+          <td class="num ${r.net >= 0 ? 'amount-in' : 'amount-out'}">${money(r.net, { sign: true })}</td>
+          <td class="num">${money(r.cumulative)}</td>
+        </tr>`)
+        .join('')}</tbody>
+    </table></div>
+    <p class="meter-fig" style="margin:.6rem 0 0">${keptEveryMonth
+      ? `Every month in this window kept money — ${money(netRows.at(-1)?.cumulative ?? 0)} across the six of them, before the goal pots below take their share.`
+      : `The six months together kept ${money(netRows.at(-1)?.cumulative ?? 0)} — the red months are the ones the family talks about.`}</p>`;
+
+  // The charges that keep coming back, detected from the ledger itself: the same
+  // description landing in at least three different months at much the same amount.
+  const recurring = recurringCharges();
+  const recurringTotal = recurring.reduce((s, r) => s + r.typical, 0);
+  const recurringRows = recurring.length
+    ? recurring
+        .map((r) => `<div class="bill-row"><span>${catDot(r.category)}${esc(r.description)}</span><span class="bill-when">about ${money(r.typical)} · ${r.times} charges across ${r.months} months · last ${prettyDate(r.lastDate)}</span></div>`)
+        .join('')
+    : '<p class="empty-note">Nothing in the ledger repeats often enough to call recurring yet.</p>';
+
   return `
   <div class="page-head">
     <h1>Insights — ${monthLabel(month)}</h1>
@@ -340,6 +372,13 @@ export function insightsView() {
     </section>
     <section class="card"><h2>Biggest categories this month</h2>${topRows}</section>
   </div>
+  <section class="card" style="margin-top:1rem"><h2>Kept or overspent, month by month</h2>${netTable}</section>
+  <section class="card" style="margin-top:1rem"><h2>The charges that keep coming back</h2>
+    <p class="meter-fig" style="margin:0 0 .4rem">Read straight off the ledger — the same charge landing in at least three
+    different months at much the same amount. No one typed this list in; add a few months of a new bill and it joins by itself.</p>
+    ${recurringRows}
+    ${recurring.length ? `<div class="sum-row"><span>These regulars average</span><span>${money(recurring.reduce((s, r) => s + r.total / r.months, 0))} a month</span></div>` : ''}
+  </section>
   <div class="grid grid-2" style="margin-top:1rem">
     <section class="card"><h2>Against ${monthLabel(prev)}</h2>${moverRows}</section>
     <section class="card"><h2>The month in numbers</h2>
