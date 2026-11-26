@@ -22,8 +22,10 @@ figure on every page is computed from that ledger.
   over-budget warnings, plus the family's month scored against the 50/30/20 rule of thumb.
 - **Goals** — savings goals with progress, monthly amounts and projected finish dates;
   +$50/+$100 buttons move money in, and a form starts a new goal.
-- **Insights** — a six-month spending trend, the biggest categories, month-over-month movers,
-  the month in numbers, and three written observations tied to the household's actual figures.
+- **Insights** — a six-month spending trend, the biggest categories, a month-by-month table
+  of what each month kept (with the running total), the recurring charges detected from the
+  ledger itself, month-over-month movers, the month in numbers, and three written
+  observations tied to the household's actual figures.
 
 **Layout of the repository**
 
