@@ -1,10 +1,12 @@
-// HearthLedger's entry point: a small hash router and the wiring for every control the views
-// render. Routes:
+// HearthLedger's entry point, rewritten by hand for the post-open revision.
+//
+// A small hash router plus the wiring for every control the views render:
 //   #/               overview      #/budgets     category budgets
 //   #/transactions   the ledger    #/goals       savings goals
 //   #/insights       the story behind the numbers
-// window.__shotReady is false while a page renders and true once it is on screen, so a
-// screenshot script knows when to capture.
+// The views are pure HTML strings; this file puts them on the page and makes their
+// buttons and forms do things. window.__shotReady is false while a page renders and
+// true once it is on screen, so a screenshot script knows when to capture.
 
 import {
   addGoal,
@@ -20,6 +22,7 @@ import {
 import { budgetsView, dashboardView, goalsView, insightsView, transactionsView } from './views.js';
 
 const app = document.getElementById('app');
+
 const TITLES = {
   dashboard: 'HearthLedger — the Marlowe household budget',
   transactions: 'Transactions | HearthLedger',
@@ -28,15 +31,26 @@ const TITLES = {
   insights: 'Insights | HearthLedger',
 };
 
-// The ledger's filters live here so they survive a re-render after adding a row.
+const VIEWS = {
+  dashboard: () => dashboardView(),
+  budgets: () => budgetsView(),
+  goals: () => goalsView(),
+  insights: () => insightsView(),
+  transactions: () => transactionsView(txFilters),
+};
+
+// The ledger's filters live here, outside the render, so they survive a re-render
+// after adding or deleting a row — the search box does not forget what was typed.
 const txFilters = { query: '', category: 'all', type: 'all' };
 
+// — Routing —
+
+// First matching prefix wins; anything unrecognised is the overview.
 function route() {
   const hash = location.hash || '#/';
-  if (hash.startsWith('#/transactions')) return 'transactions';
-  if (hash.startsWith('#/budgets')) return 'budgets';
-  if (hash.startsWith('#/goals')) return 'goals';
-  if (hash.startsWith('#/insights')) return 'insights';
+  for (const name of ['transactions', 'budgets', 'goals', 'insights']) {
+    if (hash.startsWith(`#/${name}`)) return name;
+  }
   return 'dashboard';
 }
 
@@ -48,20 +62,13 @@ function render() {
     if (link.dataset.nav === page) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
-  app.innerHTML =
-    page === 'transactions'
-      ? transactionsView(txFilters)
-      : page === 'budgets'
-        ? budgetsView()
-        : page === 'goals'
-          ? goalsView()
-          : page === 'insights'
-            ? insightsView()
-            : dashboardView();
+  app.innerHTML = VIEWS[page]();
   wire(page);
   window.scrollTo(0, 0);
   window.__shotReady = true;
 }
+
+// — Wiring shared by every page: the month switcher —
 
 function wire(page) {
   for (const btn of app.querySelectorAll('[data-month-shift]')) {
@@ -74,6 +81,8 @@ function wire(page) {
   if (page === 'budgets') wireBudgets();
   if (page === 'goals') wireGoals();
 }
+
+// — Transactions: the add form, the three filters, delete, reset —
 
 function wireTransactions() {
   app.querySelector('#add-transaction').addEventListener('submit', (event) => {
@@ -90,6 +99,8 @@ function wireTransactions() {
     render();
   });
 
+  // Re-rendering on every keystroke would lose the caret, so after the render the
+  // fresh search box is refocused with the caret put back at the end of the query.
   const search = app.querySelector('#tx-search');
   search.addEventListener('input', () => {
     txFilters.query = search.value;
@@ -121,6 +132,8 @@ function wireTransactions() {
   });
 }
 
+// — Budgets: one limit form per category row —
+
 function wireBudgets() {
   for (const form of app.querySelectorAll('.limit-form')) {
     form.addEventListener('submit', (event) => {
@@ -131,6 +144,8 @@ function wireBudgets() {
     });
   }
 }
+
+// — Goals: the +$ buttons and the new-goal form —
 
 function wireGoals() {
   for (const btn of app.querySelectorAll('[data-goal-add]')) {
@@ -148,6 +163,8 @@ function wireGoals() {
     render();
   });
 }
+
+// — Boot —
 
 window.addEventListener('hashchange', render);
 render();
