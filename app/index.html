@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HearthLedger — the Marlowe household budget</title>
+<meta name="description" content="HearthLedger is a working household budget: track income and spending, keep category budgets, and save toward goals, all in your browser.">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header class="site-head">
+  <a class="brand" href="#/">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27V15L16 4l12 11v12h-8v-8a4 4 0 0 0-8 0v8z" fill="currentColor"/></svg>
+    <span>Hearth<em>Ledger</em></span>
+  </a>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="#/" data-nav="dashboard">Overview</a>
+    <a href="#/transactions" data-nav="transactions">Transactions</a>
+    <a href="#/budgets" data-nav="budgets">Budgets</a>
+    <a href="#/goals" data-nav="goals">Goals</a>
+    <a href="#/insights" data-nav="insights">Insights</a>
+  </nav>
+</header>
+<main id="app" class="page"></main>
+<footer class="site-foot">
+  <p>HearthLedger keeps the Marlowe family&rsquo;s money in one place. Figures are the household&rsquo;s own,
+  stored in this browser only &mdash; add a transaction and every page updates.</p>
+</footer>
+</body>
+</html>
