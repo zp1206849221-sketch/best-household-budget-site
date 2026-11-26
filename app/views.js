@@ -40,7 +40,8 @@ export function esc(text) {
 }
 
 function dotFor(categoryId) {
-  return `<span class="cat-dot" style="background:${categoryById(categoryId).color}"></span>`;
+  // Pure decoration — the category name always sits right next to it.
+  return `<span class="cat-dot" aria-hidden="true" style="background:${categoryById(categoryId).color}"></span>`;
 }
 
 function nameFor(categoryId) {
@@ -72,11 +73,12 @@ function pageHead(title, month, blurb) {
 }
 
 // A "name on the left, figure on the right, bar underneath" row — the shape
-// budgets and goals both use on the overview and on their own pages.
+// budgets and goals both use on the overview and on their own pages. Rows
+// without a bar (the insights movers) pass '' and get no third line.
 function meterRow(nameHtml, figureHtml, barHtml) {
+  const bar = barHtml ? `\n      ${barHtml}` : '';
   return `<div class="meter-row"><span class="meter-name">${nameHtml}</span>
-      <span class="meter-fig">${figureHtml}</span>
-      ${barHtml}</div>`;
+      <span class="meter-fig">${figureHtml}</span>${bar}</div>`;
 }
 
 // ---------------------------------------------------------------------------

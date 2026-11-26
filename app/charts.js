@@ -70,6 +70,7 @@ export function donutChart(rows, opts = {}) {
 
 export function incomeSpentBars(months, opts = {}) {
   const { width = 470, height = 210 } = opts;
+  if (months.length === 0) return '';
   const margin = 8;
   const captionRoom = 22;
   const headRoom = 10;
@@ -110,6 +111,7 @@ export function incomeSpentBars(months, opts = {}) {
 
 export function trendLine(points, opts = {}) {
   const { width = 470, height = 200, color = '#b5542c' } = opts;
+  if (points.length === 0) return '';
   const insetX = 8;
   const topPad = 12;
   const captionRoom = 22;
